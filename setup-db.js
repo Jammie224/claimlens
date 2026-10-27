@@ -18,7 +18,8 @@ const tables = db
     SELECT name
     FROM sqlite_schema
     WHERE type = 'table'
-      AND name = 'claims'
+      AND name IN ('claims', 'claim_items')
+    ORDER BY name
 `,
   )
   .all();

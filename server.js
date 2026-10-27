@@ -87,6 +87,38 @@ app.get("/api/claims/duplicates", (req, res) => {
   }
 });
 
+app.get("/api/claims/amount-mismatches", (req, res) => {
+  try {
+    const mismatches = db
+      .prepare(
+        `
+      SELECT c.claim_id,
+             c.subsidiary,
+             c.invoice_no,
+             c.claimed_amount_cents,
+             SUM(i.amount_cents) AS items_total_cents,
+             c.claimed_amount_cents - SUM(i.amount_cents)
+               AS difference_cents
+      FROM claims c
+      JOIN claim_items i
+        ON c.claim_id = i.claim_id
+      GROUP BY c.claim_id,
+               c.subsidiary,
+               c.invoice_no,
+               c.claimed_amount_cents
+      HAVING c.claimed_amount_cents <> SUM(i.amount_cents)
+      ORDER BY c.claim_id
+    `,
+      )
+      .all();
+
+    res.json(mismatches);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Unable to check claim amounts." });
+  }
+});
+
 app.listen(HTTP_PORT, () => {
   console.log(`Server running at http://localhost:${HTTP_PORT}`);
 });

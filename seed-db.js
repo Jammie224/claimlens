@@ -26,4 +26,19 @@ const claims = db
 
 console.table(claims);
 
+const itemTotals = db
+  .prepare(
+    `
+    SELECT claim_id,
+           SUM(amount_cents) AS items_total_cents
+    FROM claim_items
+    GROUP BY claim_id
+    ORDER BY claim_id
+`,
+  )
+  .all();
+
+console.log("Claim item totals:");
+console.table(itemTotals);
+
 db.close();
