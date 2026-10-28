@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClaimLens | Claim Review Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/dashboard.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>ClaimLens</h1>
+      <p>Warranty Claim Review Dashboard</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="overview-heading">
+        <h2 id="overview-heading">Review overview</h2>
+        <p class="section-description">
+          Review warranty claims and identify records that need attention.
+        </p>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <h3>Total claims</h3>
+            <p class="summary-number" id="total-claims">—</p>
+            <p class="card-description">All submitted claims</p>
+          </article>
+
+          <article class="summary-card">
+            <h3>Missing invoices</h3>
+            <p class="summary-number" id="missing-invoice-count">—</p>
+            <p class="card-description">Claims without an invoice number</p>
+          </article>
+
+          <article class="summary-card">
+            <h3>Duplicate groups</h3>
+            <p class="summary-number" id="duplicate-groups-count">—</p>
+            <p class="card-description">Matching claims to review</p>
+          </article>
+
+          <article class="summary-card">
+            <h3>Amount mismatches</h3>
+            <p class="summary-number" id="mismatch-count">—</p>
+            <p class="card-description">Claim and item totals differ</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="claims-panel" aria-labelledby="claims-heading">
+        <h2 id="claims-heading">Claims</h2>
+
+        <p id="claims-status" class="section-description" role="status">
+          Loading claims...
+        </p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Claim ID</th>
+                <th scope="col">Subsidiary</th>
+                <th scope="col">Invoice number</th>
+                <th scope="col">Claimed amount (CAD)</th>
+                <th scope="col">Submitted date</th>
+              </tr>
+            </thead>
+
+            <tbody id="claims-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

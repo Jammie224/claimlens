@@ -1,13 +1,11 @@
 const express = require("express");
+const path = require("path");
 const db = require("./db");
 
 const app = express();
 
 const HTTP_PORT = process.env.PORT || 8080;
-
-app.get("/", (req, res) => {
-  res.send("<h1>ClaimLens</h1><p>Warranty Claim Validation System</p>");
-});
+app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/claims", (req, res) => {
   try {
