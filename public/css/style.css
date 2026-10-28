@@ -126,8 +126,44 @@ tbody tr:hover {
   background-color: #f8faff;
 }
 
-th:nth-child(4),
-td:nth-child(4) {
+.amount-cell {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.filter-button {
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #17233b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.filter-button:hover {
+  background-color: #edf2ff;
+}
+
+.filter-button.active {
+  background-color: #2457d6;
+  border-color: #2457d6;
+  color: #ffffff;
+}
+
+.filter-button:focus-visible {
+  outline: 3px solid #17233b;
+  outline-offset: 3px;
+}
+
+.filter-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

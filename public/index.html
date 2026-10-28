@@ -50,6 +50,44 @@
       <section class="claims-panel" aria-labelledby="claims-heading">
         <h2 id="claims-heading">Claims</h2>
 
+        <div class="filter-bar" role="group" aria-label="Claim filters">
+          <button
+            type="button"
+            class="filter-button active"
+            data-url="/api/claims"
+            aria-pressed="true"
+          >
+            All claims
+          </button>
+
+          <button
+            type="button"
+            class="filter-button"
+            data-url="/api/claims/missing-invoice"
+            aria-pressed="false"
+          >
+            Missing invoices
+          </button>
+
+          <button
+            type="button"
+            class="filter-button"
+            data-url="/api/claims/duplicates"
+            aria-pressed="false"
+          >
+            Duplicate groups
+          </button>
+
+          <button
+            type="button"
+            class="filter-button"
+            data-url="/api/claims/amount-mismatches"
+            aria-pressed="false"
+          >
+            Amount mismatches
+          </button>
+        </div>
+
         <p id="claims-status" class="section-description" role="status">
           Loading claims...
         </p>
@@ -57,7 +95,7 @@
         <div class="table-wrapper">
           <table>
             <thead>
-              <tr>
+              <tr id="claims-table-head">
                 <th scope="col">Claim ID</th>
                 <th scope="col">Subsidiary</th>
                 <th scope="col">Invoice number</th>
