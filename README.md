@@ -2,6 +2,20 @@
 
 A small web application for reviewing warranty claims, built with JavaScript, SQL, and Python.
 
+## Screenshots
+
+### Claim Dashboard
+
+View all claims and summary counts for records that need review.
+
+![ClaimLens dashboard showing eight claims](docs/screenshots/dashboard.png)
+
+### Amount Review
+
+Compare claimed amounts with item totals and see the difference.
+
+![Amount mismatches for claims 4 and 8](docs/screenshots/amount-mismatches.png)
+
 ## About This Project
 
 I am a Computer Programming student at Seneca Polytechnic with a business background and experience in banking and after-sales operations.
