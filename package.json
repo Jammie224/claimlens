@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "db:setup": "node setup-db.js",
+    "db:seed": "node seed-db.js",
+    "import:claims": "python scripts/import_claims.py",
+    "import:items": "python scripts/import_claim_items.py"
   },
   "keywords": [],
   "author": "",

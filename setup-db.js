@@ -2,6 +2,10 @@ const fs = require("fs");
 const path = require("path");
 const { DatabaseSync } = require("node:sqlite");
 
+fs.mkdirSync(path.join(__dirname, "database"), {
+  recursive: true,
+});
+
 const dbPath = path.join(__dirname, "database", "claimlens.db");
 const db = new DatabaseSync(dbPath);
 
