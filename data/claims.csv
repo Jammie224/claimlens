@@ -1,0 +1,5 @@
+claim_id,subsidiary,invoice_no,claimed_amount_cents,submitted_date
+5,Canada,INV-005,12000,2026-10-29
+6,Taiwan,,8000,2026-10-29
+7,Canada,INV-005,12000,2026-10-29
+8,Japan,INV-008,18000,2026-10-29

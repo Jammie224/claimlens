@@ -1,0 +1,9 @@
+item_id,claim_id,description,amount_cents
+9,5,Parts,7000
+10,5,Labour,5000
+11,6,Parts,5000
+12,6,Labour,3000
+13,7,Parts,7000
+14,7,Labour,5000
+15,8,Parts,10000
+16,8,Labour,5000
