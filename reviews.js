@@ -1,13 +1,8 @@
 const express = require("express");
-const { DatabaseSync } = require("node:sqlite");
+const {transaction, record} = require("./history");
 
-module.exports = function reviewRouter(db, filename) {
+module.exports = function reviewRouter(db) {
   const router = express.Router();
-  const reviews = new DatabaseSync(filename);
-  reviews.exec(`CREATE TABLE IF NOT EXISTS reviews (
-    claim_id INTEGER PRIMARY KEY, status TEXT NOT NULL, note TEXT NOT NULL,
-    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-  )`);
   const queue = db.prepare(`
     WITH totals AS (
       SELECT claim_id, SUM(amount_cents) AS total FROM claim_items GROUP BY claim_id
@@ -21,7 +16,7 @@ module.exports = function reviewRouter(db, filename) {
     FROM claims c LEFT JOIN totals USING (claim_id) ORDER BY claim_id
   `);
   router.get("/", (req, res) => {
-    const saved = new Map(reviews.prepare("SELECT * FROM reviews").all().map(r => [r.claim_id, r]));
+    const saved = new Map(db.prepare("SELECT * FROM audit.reviews").all().map(r => [r.claim_id, r]));
     res.json(queue.all().map(c => ({
       ...c, status: "Open", note: "", ...saved.get(c.claim_id)
     })));
@@ -41,11 +36,15 @@ module.exports = function reviewRouter(db, filename) {
     if (!["Open", "Investigating", "Resolved"].includes(status) ||
         typeof note !== "string" || note.length > 500)
       return res.status(400).json({message: "Choose a valid status and enter up to 500 characters."});
-    res.json(reviews.prepare(`
-      INSERT INTO reviews (claim_id,status,note) VALUES (?,?,?)
+    res.json(transaction(() => {
+      const saved = db.prepare(`
+      INSERT INTO audit.reviews (claim_id,status,note) VALUES (?,?,?)
       ON CONFLICT(claim_id) DO UPDATE SET status=excluded.status,
         note=excluded.note, updated_at=CURRENT_TIMESTAMP RETURNING *
-    `).get(req.params.id, status, note.trim()));
+    `).get(req.params.id, status, note.trim());
+      record(req.session.user, req.params.id, status, saved.note);
+      return saved;
+    }));
   });
   return router;
 };

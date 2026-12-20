@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/style.css">
+<script defer src="/js/account.js"></script>
+<title>Sign in | ClaimLens</title>
+<header><nav><strong><i></i>ClaimLens</strong><span>Warranty operations</span></nav></header>
+<main class="account"><article>
+<h1>Sign in</h1>
+<p id="intro">Continue to your review queue.</p>
+<form method="post" id="login">
+<label>Username<input name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{3,32}" title="3-32 letters, numbers, dots, underscores or hyphens"></label>
+<label>Password<input type="password" name="password" autocomplete="new-password" required minlength="12"></label>
+<p class="hint">Use at least 12 characters for the password.</p>
+<div role="alert"></div><button class="save" disabled>Sign in</button>
+</form></article></main></html>

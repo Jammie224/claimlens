@@ -17,6 +17,7 @@ function add(parent, tag, text, style = "") {
 }
 async function api(path = "", options) {
   const response = await fetch("/api/reviews" + path, options);
+  if (response.status === 401) location.replace("/login.html");
   const data = await response.json();
   if (!response.ok) throw Error(data.message);
   return data;
@@ -60,6 +61,7 @@ function pair(name, value) {
 }
 async function openReview(c) {
   selected = c;
+  $("#edit").disabled = true;
   $("#title").textContent = "Claim #" + c.claim_id;
   $("#details").textContent = "Loading…";
   form.elements.status.value = c.status;
@@ -71,6 +73,8 @@ async function openReview(c) {
     const items = await api("/"+c.claim_id+"/items");
     if (selected !== c) return;
     $("#details").replaceChildren();
+    $("#edit").disabled = false;
+    $("#edit").onclick = () => editClaim(c,items);
     pair(c.subsidiary, c.missing ? "Missing invoice" : c.invoice_no);
     if (c.matches > 1) pair("Possible duplicate", claims.filter(x => x !== c && x.invoice_no === c.invoice_no &&
       x.subsidiary === c.subsidiary && x.claimed_amount_cents === c.claimed_amount_cents).map(x=>"#"+x.claim_id).join(", "));
@@ -86,7 +90,7 @@ async function openReview(c) {
 form.onsubmit = async event => {
   event.preventDefault();
   const c = selected;
-  $("#close").disabled = true;
+  $("#edit").disabled = $("#delete").disabled = $("#close").disabled = true;
   $(".save").disabled = true;
   try {
     const saved = await api("/"+c.claim_id, {method:"PUT", headers:{"Content-Type":"application/json"},
@@ -97,7 +101,7 @@ form.onsubmit = async event => {
   } catch(error) {
     $('[role="alert"]').textContent = error.message;
   } finally {
-    $("#close").disabled = false;
+    $("#edit").disabled = $("#delete").disabled = $("#close").disabled = false;
     $(".save").disabled = false;
   }
 };

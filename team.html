@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/style.css">
+<script defer src="/js/account.js"></script>
+<title>Team | ClaimLens</title><header><nav><strong><i></i>ClaimLens</strong><span>Warranty operations</span><small id="identity"></small><a href="/">Claims</a><button id="logout">Sign out</button></nav></header><main class="account"><article>
+<h1>Team</h1>
+<div id="members"></div>
+<h2>Add a reviewer</h2>
+<p>Reviewers can view claims and save notes and decisions.</p>
+<form method="post" id="invite">
+<label>Username<input name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{3,32}" title="3-32 letters, numbers, dots, underscores or hyphens"></label>
+<label>Password<input type="password" name="password" autocomplete="new-password" required minlength="12"></label>
+<p class="hint">Use at least 12 characters for the password.</p>
+<div role="alert"></div><button class="save">Add reviewer</button>
+</form></article></main></html>

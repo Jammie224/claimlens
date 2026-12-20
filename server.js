@@ -5,6 +5,8 @@ const db = require("./db");
 const app = express();
 
 const HTTP_PORT = process.env.PORT || 8080;
+app.get("/health", (req, res) => res.json({ok:true}));
+const ensureAdmin = require("./auth")(app);
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/claims", (req, res) => {
@@ -117,16 +119,26 @@ app.get("/api/claims/amount-mismatches", (req, res) => {
   }
 });
 
-app.use("/api/reviews", require("./reviews")(db,
-  process.env.REVIEW_DB || path.join(__dirname, "database", "reviews.db")));
+app.use("/api/reviews", require("./reviews")(db));
+app.use("/api/claims", ensureAdmin, require("./claims"));
+app.get("/api/history", (req, res) => {
+  const page = Number(req.query.page || 1);
+  if (!Number.isSafeInteger(page) || page < 1 || page > 1000000)
+    return res.status(400).json({message: "Invalid page."});
+  res.json(db.prepare("SELECT * FROM audit.history ORDER BY id DESC LIMIT 25 OFFSET ?").all((page-1)*25));
+});
 app.use("/api", (req, res) => res.status(404).json({message: "Route not found."}));
 app.use((err, req, res, next) => {
   const status = err.status || 500;
   if (status >= 500) console.error(err);
-  res.status(status).json({message: status >= 500 ? "Database error." : "Invalid request."});
+  res.status(status).json({message: err.publicMessage || (status >= 500 ? "Database error." : "Invalid request.")});
 });
 
 if (require.main === module) {
-  app.listen(HTTP_PORT, "127.0.0.1", () => console.log("http://127.0.0.1:" + HTTP_PORT));
+  const host = process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
+  app.listen(HTTP_PORT, host, err => {
+    if (err) throw err;
+    console.log("http://" + host + ":" + HTTP_PORT);
+  });
 }
 module.exports = app;

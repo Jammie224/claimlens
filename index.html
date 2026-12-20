@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimLens | Warranty review</title>
+<link rel="stylesheet" href="/css/style.css">
+<script defer src="/js/account.js"></script>
+<script defer src="/js/dashboard.js"></script>
+<header><nav><strong><i></i>ClaimLens</strong><span>Warranty operations</span><small id="identity"></small><a href="/team.html" hidden>Team</a><button id="logout">Sign out</button></nav></header>
+<main>
+<div class="tabs">
+<button data-page="queue" aria-pressed="true">Claims</button>
+<button data-page="analytics">Analytics</button>
+<button data-page="history">Activity</button>
+<button id="import" hidden>Import CSV</button>
+<button id="create" hidden>+ New claim</button>
+</div>
+<div id="queue">
+<div class="line"><h1>Claims review</h1><b id="progress"></b></div>
+<p>Select a check to filter the queue. Open a claim to compare costs and record your findings.</p>
+<section id="cards" aria-label="Filter by check"></section>
+<article>
+<div class="tools"><h2>Review queue</h2>
+<input id="search" type="search" placeholder="Search ID, invoice or subsidiary" aria-label="Search claims">
+<select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option></select></div>
+<div class="scroll"><table><thead><tr><th>Claim</th><th>Submitted</th><th>Subsidiary</th><th>Invoice</th><th>Claimed</th><th>Checks</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+<footer role="status">Loading claims…</footer></article>
+</div>
+<div id="analytics" hidden><h1>Analytics</h1>
+<p>All claims · CAD</p><div id="metrics"></div>
+<div class="charts"><article><h2>Review status</h2><div id="statuses"></div></article>
+<article><h2>Claimed by subsidiary</h2><div id="regions"></div></article></div></div>
+<div id="history" hidden><div class="line"><h1>Activity</h1><div><button id="prev">Newer</button> <button id="next">Older</button></div></div>
+<p>Claim changes and review notes, newest first. Times are local.</p>
+<article id="events"></article></div>
+</main>
+<dialog aria-labelledby="title">
+<div class="line"><h2 id="title"></h2><button id="close" aria-label="Close">×</button></div>
+<div id="details"></div>
+<button id="edit" hidden disabled>Edit claim</button> <button id="delete" hidden>Delete claim</button>
+<form>
+<label>Review status<select name="status"><option>Open</option><option>Investigating</option><option>Resolved</option></select></label>
+<label>Review note<textarea name="note" maxlength="500" rows="4" placeholder="What did you find?"></textarea></label>
+<div role="alert"></div><button class="save">Save review</button>
+</form></dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+<div class="line"><h2 id="editorTitle"></h2><button data-close>Cancel</button></div>
+<form id="claimForm" method="post">
+<div class="fields">
+<label>Subsidiary<input name="subsidiary" required maxlength="120"></label>
+<label>Invoice (optional)<input name="invoice" maxlength="120"></label>
+<label>Claimed (CAD)<input name="amount" type="number" step="0.01" min="0" max="9999999.99" required></label>
+<label>Submitted<input name="date" type="date" required></label>
+</div>
+<div class="line"><h2>Items</h2><button id="addItem" type="button">+ Add item</button></div>
+<div id="items"></div>
+<p id="sum"></p>
+<p id="reopen">Editing reopens this claim and keeps the review note.</p>
+<div role="alert"></div><button class="save">Save claim</button>
+</form></dialog>
+<dialog id="upload" aria-labelledby="uploadTitle">
+<div class="line"><h2 id="uploadTitle">Import CSV</h2><button data-close>Cancel</button></div>
+<form method="post" id="csvForm">
+<label>Claims<input type="file" name="claims" accept=".csv" required></label>
+<label>Items (optional)<input type="file" name="items" accept=".csv"></label>
+<p>Use new IDs and whole cents. Include items for this batch only. If one row fails, nothing is saved.</p>
+<p><a href="/claims-template.csv" download>Claims template</a> · <a href="/items-template.csv" download>Items template</a></p>
+<div role="alert"></div><button class="save">Import claims</button>
+</form></dialog>
+<script defer src="/js/workspace.js"></script>
+</html>

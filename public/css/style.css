@@ -62,3 +62,49 @@ td:nth-child(6){grid-column:1/-1;grid-row:4}
 td span{display:inline-block;margin-bottom:3px}
 td button{padding:0}
 }
+nav a{color:#77ebd8}
+#logout{background:transparent;color:white;border-color:#597287;padding:5px 10px}
+.account{max-width:470px;margin:4vh auto}
+.account article{padding:clamp(18px,5vw,36px)}
+.account input{width:100%;margin-top:6px;font-weight:400}
+.account form{margin-top:22px}
+.hint{font-size:13px;margin-bottom:12px}
+[role=alert]{color:#ac243b}
+#members{margin:18px 0 28px}
+#members div{padding:9px 0;border-bottom:1px solid #e7edf3}
+#members b{color:#087669}
+#identity,#members div{overflow-wrap:anywhere}
+@media(max-width:650px){
+nav{height:auto;min-height:62px;gap:10px;flex-wrap:wrap;padding:10px 0}
+#identity{order:4;width:100%}
+nav strong{margin-right:auto}
+}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.tabs button{font-weight:600}
+.tabs [aria-pressed=true],#create{background:#0b6c63;color:white;border-color:#0b6c63}
+#import{margin-left:auto}
+#delete{color:#af283c}
+#editor{width:min(580px,95%)}
+.fields,.charts,#metrics{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.fields label{min-width:0}
+dialog input{display:block;width:100%;min-width:0;margin-top:5px;font-weight:400}
+.item{display:grid;grid-template-columns:2fr 1fr auto;align-items:end;gap:6px}
+#sum,#reopen,#upload p{margin:14px 0}
+#sum{color:#087669;font-weight:600}
+#metrics{grid-template-columns:repeat(3,1fr);margin:24px 0}
+#metrics strong{display:block;font-size:26px}
+#analytics article,#events{padding:22px;overflow-wrap:anywhere}
+#analytics .line{margin-top:18px}
+meter{width:100%;height:20px}
+meter::-webkit-meter-optimum-value{background:#128979}
+#regions meter::-webkit-meter-optimum-value{background:#506fbd}
+#events{margin-top:20px}
+.entry{padding:12px 0;border-bottom:1px solid #edf1f5}
+.entry small{color:#596e83}
+@media(max-width:700px){
+.tabs button{padding:8px;font-size:13px}
+#import{margin-left:0}
+#metrics,.charts,.fields{grid-template-columns:100%;gap:8px}
+.fields label{margin:3px 0}
+#editor{padding:16px}
+}
