@@ -82,7 +82,7 @@ async function saveChange(modal, work) {
     const message = await work();
     modal.close();
     active = 0;
-    $("#search").value = $("#filter").value = "";
+    $("#search").value = $("#region").value = $("#filter").value = "";
     try {
       claims = await api();
       render(message + " · ");
@@ -131,13 +131,23 @@ $("#csvForm").onsubmit = event => {
   });
 };
 
-function chart(container, values, format) {
+function chart(container, values, format, filter) {
   container.replaceChildren();
   const max = Math.max(1,...values.values());
   for (const [name,value] of values) {
-    const line = add(container,"div",name,"line");
+    const button = add(container,"button","","chartRow");
+    button.setAttribute("aria-label","View claims for " + name + ", " + format(value));
+    button.onclick = () => {
+      active = 0;
+      $("#search").value = $("#filter").value = $("#region").value = "";
+      $(filter).value = name;
+      showPage("queue");
+      render();
+      $(filter).focus();
+    };
+    const line = add(button,"span",name,"line");
     add(line,"b",format(value));
-    const bar = add(container,"meter","");
+    const bar = add(button,"meter","");
     bar.setAttribute("aria-label",name);
     bar.max = max;
     bar.value = value;
@@ -159,8 +169,8 @@ function analytics() {
     ["Awaiting resolution",claims.length-statuses.get("Resolved")]]) {
     add(add($("#metrics"),"article",name),"strong",value);
   }
-  chart($("#statuses"),statuses,String);
-  chart($("#regions"),new Map([...regions].sort((a,b)=>b[1]-a[1])),money);
+  chart($("#statuses"),statuses,String,"#filter");
+  chart($("#regions"),new Map([...regions].sort((a,b)=>b[1]-a[1])),money,"#region");
 }
 
 async function historyPage(number) {
@@ -185,11 +195,14 @@ $("#prev").onclick = () => historyPage(page-1);
 $("#next").onclick = () => historyPage(page+1);
 
 const tabs = document.querySelectorAll("[data-page]");
-tabs.forEach(tab => tab.onclick = async () => {
+function showPage(name) {
   tabs.forEach(button => {
-    button.setAttribute("aria-pressed",button === tab);
-    $("#"+button.dataset.page).hidden = button !== tab;
+    button.setAttribute("aria-pressed",button.dataset.page === name);
+    $("#"+button.dataset.page).hidden = button.dataset.page !== name;
   });
+}
+tabs.forEach(tab => tab.onclick = async () => {
+  showPage(tab.dataset.page);
   if (tab.dataset.page === "history") return historyPage(1);
   try {
     claims = await api();

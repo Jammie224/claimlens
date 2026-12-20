@@ -108,16 +108,60 @@ meter::-webkit-meter-optimum-value{background:#128979}
 .fields label{margin:3px 0}
 #editor{padding:16px}
 }
-.intro{display:grid;grid-template-columns:1.15fr 1fr;gap:8%;max-width:960px;margin:7vh auto;align-items:center}
-.intro h1{font-size:clamp(32px,4vw,46px);line-height:1.15;margin:12px 0 18px}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:7%;max-width:1020px;margin:10vh auto;align-items:center}
+.intro h1{font-size:clamp(32px,4vw,52px);line-height:1.15;margin:12px 0 18px}
 .intro>div>b,#choices b{color:#087669}
-.intro p:not(.hint){font-size:16px;line-height:1.7}
+.intro>div>p:not(.hint){font-size:16px;line-height:1.7}
 .start{display:inline-block;background:#087669;color:white;border-radius:8px;text-decoration:none;padding:12px 21px;margin:22px 0 10px;font-weight:600}
-.intro article{padding:24px}
-.intro article p{margin-bottom:16px}
-.intro .line{padding:10px 0;border-bottom:1px solid #edf1f5}
-.intro .line:last-child{color:#ac323a;border:0;font-weight:600}
 #choices button{display:block;width:100%;margin:15px 0;text-align:left;padding:16px}
 #choices b{display:block;font-size:17px;margin-bottom:4px}
 #choices button:hover{border-color:#087669;background:#f0faf8}
 @media(max-width:750px){.intro{grid-template-columns:1fr;margin:12px auto;gap:22px}}
+.invoice{padding:28px;border-top:5px solid #087669;box-shadow:0 14px 36px #16385910}
+.invoice .hint{margin:8px 0 0}
+.costs{display:flex;justify-content:space-between;margin:22px 0 10px;border-block:1px dashed #bccbd5;padding:18px 0;color:#596e83}
+.costs b{display:block;font-size:20px;color:#182e44}
+.costs div:last-child{text-align:right}
+.invoice output{font-size:24px;font-weight:700;color:#087669}
+#amount{width:100%;margin:0;display:block;padding:0;accent-color:#087669;cursor:pointer}
+.scale{position:relative;display:flex;justify-content:space-between;font-size:12px;color:#596e83;margin-top:6px}
+.scale b{position:absolute;left:60%;transform:translateX(-50%);color:#087669}
+#result{margin:20px 0 12px;border-radius:8px;background:#fff0e6;color:#963e0b;padding:12px 16px;font-weight:600}
+#result.match{background:#def7ee;color:#006854}
+:focus-visible{outline:3px solid #397ace;outline-offset:3px}
+.start:hover,.save:hover{background:#00564e}
+@media(max-width:750px){
+.invoice{padding:18px}
+.intro .start{margin:16px 0 5px}
+}
+#summary:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#edf8f6;font-weight:600;color:#08645a}
+#clearFilters{color:inherit;background:transparent;border:none;text-decoration:underline}
+.chartRow{display:block;width:100%;padding:8px 10px;margin:10px 0;text-align:left;border:1px solid transparent}
+.chartRow:hover{background:#f4f7fa;border-color:#dce4ed}
+#analytics .chartRow .line{margin-top:0}
+.chartRow b{white-space:nowrap}
+.chartRow b:after{content:" ↗";color:#087669}
+#details .difference{background:#fff0e6;color:#963e0b;padding:10px;border-radius:6px}
+#details .line{overflow-wrap:anywhere}
+.tools{flex-wrap:wrap}
+.tools select{max-width:190px}
+@media(max-width:850px){
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tabs [data-page]{grid-column:span 2}
+.tabs #create,.tabs #import{grid-column:span 3;margin:0}
+.tools{padding:16px}
+.tools select{flex:1;min-width:0;width:100%;padding-inline:6px}
+#summary:not([hidden]){padding:8px 14px;font-size:12px}
+#clearFilters{white-space:nowrap;font-size:12px}
+td:nth-child(even),td:last-child{text-align:right}
+td:nth-child(6){text-align:left}
+td:nth-child(5){font-weight:700}
+td button{font-size:16px}
+tr{padding:12px}
+}
+.comparison{margin-top:10px;background:#f3efff;border-radius:8px;padding:10px 12px}
+.comparison summary{cursor:pointer;color:#593c99;font-weight:600}
+.comparison section{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 0;gap:12px;overflow-wrap:anywhere;font-size:13px}
+.comparison strong{display:block;margin-top:6px;font-size:13px}
+@media(max-width:480px){dialog{padding:16px}.comparison section{font-size:12px}}
+#details .comparison[open] ~ .line:not(.difference){display:none}

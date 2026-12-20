@@ -2,24 +2,27 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/css/style.css"><title>ClaimLens | Warranty claims</title>
-<header><nav><strong><i></i>ClaimLens</strong><small><a href="/login.html">Demo sign in</a></small></nav></header>
+<link rel="stylesheet" href="/css/style.css">
+<title>ClaimLens | Warranty claims</title>
+<script defer src="/js/example.js"></script>
+<header><nav><strong><i></i>ClaimLens</strong><small><a href="https://github.com/Jammie224/claimlens">View on GitHub ↗</a></small></nav></header>
 <main class="intro">
 <div>
-<b>Warranty claims</b>
-<h1>Where did the extra $30 come from?</h1>
-<p>I built ClaimLens to practise checking warranty claims. You can compare parts and labour costs, look for duplicate invoices and leave a note for the next reviewer.</p>
+<b>Warranty claim review</b>
+<h1>Does the claim match the invoice?</h1>
+<p>Check the cost of parts and labour, spot repeated invoices and leave a note for the next reviewer.</p>
 <a class="start" href="/login.html">Try the demo →</a>
 <p class="hint">8 sample claims · No account needed</p>
 </div>
-<article>
+<article class="invoice">
 <div class="line"><h2>Claim #4</h2><b>INV-003</b></div>
-<p>Japan · Oct 26, 2026</p>
-<div class="line">Parts <b>$100.00</b></div>
-<div class="line">Labour <b>$50.00</b></div>
-<div class="line">Total cost <b>$150.00</b></div>
-<div class="line">Amount claimed <b>$180.00</b></div>
-<div class="line">Difference <b>+$30.00</b></div>
+<p class="hint">Japan · Oct 26, 2026 · CAD</p>
+<div class="costs"><div>Parts <b>$100</b></div><div>Labour <b>$50</b></div><div>Item total <b>$150</b></div></div>
+<div class="line"><label for="amount">Amount claimed</label><output for="amount" id="amountText">$180</output></div>
+<input id="amount" type="range" min="0" max="250" value="180" step="5">
+<div class="scale"><span>$0</span><b>$150</b><span>$250</span></div>
+<div id="result" role="status"></div>
+<p class="hint">Move the slider to test the difference. This example won’t change the demo.</p>
 </article>
 </main>
 </html>

@@ -20,6 +20,14 @@ The public demo uses sample accounts without passwords. Each browser session get
 
 To try this locally in PowerShell, run `$env:DEMO_MODE="true"; npm start`. After stopping it, run `Remove-Item Env:DEMO_MODE` before starting the full app.
 
+## A few things to try
+
+- On the home page, move the amount from $180 to $150. I used a slider so you can see how the difference changes before signing in.
+- Open claim #1 and expand **Compare with #3**. I used to have to close a claim and search for the other one. Now I can compare the items and dates while keeping my review note open.
+- In Analytics, click Japan. The queue shows the two claims that make up the $360 total. You can narrow the results by status or clear all filters.
+
+![Two claims compared in the same review window](docs/screenshots/compare.png)
+
 ## Signing in locally
 
 

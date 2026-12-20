@@ -22,12 +22,14 @@
 <article>
 <div class="tools"><h2>Review queue</h2>
 <input id="search" type="search" placeholder="Search ID, invoice or subsidiary" aria-label="Search claims">
+<select id="region" aria-label="Filter by subsidiary"><option value="">All subsidiaries</option></select>
 <select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option></select></div>
+<div id="summary" hidden><span></span><button id="clearFilters">Clear filters</button></div>
 <div class="scroll"><table><thead><tr><th>Claim</th><th>Submitted</th><th>Subsidiary</th><th>Invoice</th><th>Claimed</th><th>Checks</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 <footer role="status">Loading claims…</footer></article>
 </div>
 <div id="analytics" hidden><h1>Analytics</h1>
-<p>All claims · CAD</p><div id="metrics"></div>
+<p>All claims · CAD · Select a bar to see the claims behind it.</p><div id="metrics"></div>
 <div class="charts"><article><h2>Review status</h2><div id="statuses"></div></article>
 <article><h2>Claimed by subsidiary</h2><div id="regions"></div></article></div></div>
 <div id="history" hidden><div class="line"><h1>Activity</h1><div><button id="prev">Newer</button> <button id="next">Older</button></div></div>

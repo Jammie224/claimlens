@@ -37,8 +37,19 @@ function render(message = "") {
   });
   const term = $("#search").value.trim().toLowerCase();
   const status = $("#filter").value;
-  const rows = claims.filter(c => checks[active][1](c) && (!status || c.status === status)
+  const region = $("#region");
+  const previous = region.value;
+  region.replaceChildren(new Option("All subsidiaries",""));
+  for (const name of [...new Set(claims.map(c => c.subsidiary))].sort()) {
+    region.add(new Option(name,name));
+  }
+  region.value = previous;
+  const rows = claims.filter(c => (!region.value || c.subsidiary === region.value)
+    && checks[active][1](c) && (!status || c.status === status)
     && [ "#" + c.claim_id, c.invoice_no || "", c.subsidiary ].some(v => v.toLowerCase().includes(term)));
+  $("#summary").hidden = !(active || term || status || region.value);
+  const sum = rows.reduce((total,c) => total + c.claimed_amount_cents, 0);
+  $("#summary span").textContent = rows.length + " of " + claims.length + " claims · " + money(sum) + " claimed";
   $("tbody").replaceChildren();
   for (const c of rows) {
     const row = add($("tbody"), "tr", "");
@@ -59,6 +70,36 @@ function pair(name, value) {
   const line = add($("#details"),"div",name,"line");
   add(line,"b",value);
 }
+function compareClaims(current, items) {
+  const matches = claims.filter(other => other.claim_id !== current.claim_id &&
+    other.invoice_no === current.invoice_no && other.subsidiary === current.subsidiary &&
+    other.claimed_amount_cents === current.claimed_amount_cents);
+  for (const other of matches) {
+    const panel = add($("#details"), "details", "", "comparison");
+    add(panel, "summary", "Possible duplicate · Compare with #" + other.claim_id);
+    const content = add(panel, "section", "");
+    panel.ontoggle = async () => {
+      if (!panel.open || content.childElementCount) return;
+      content.textContent = "Loading items…";
+      try {
+        const otherItems = await api("/" + other.claim_id + "/items");
+        content.replaceChildren();
+        for (const [claim, costs] of [[current,items],[other,otherItems]]) {
+          const column = add(content, "div", "");
+          add(column, "b", "Claim #" + claim.claim_id);
+          add(column, "p", claim.submitted_date);
+          add(column, "p", claim.status);
+          for (const item of costs) add(column, "p", item.description + " " + money(item.amount_cents));
+          if (!costs.length) add(column, "p", "No items");
+          if (costs.length) add(column, "p", "Items " + money(claim.total));
+          add(column, "strong", "Claimed " + money(claim.claimed_amount_cents));
+        }
+      } catch {
+        content.textContent = "Could not load items. Close and reopen to retry.";
+      }
+    };
+  }
+}
 async function openReview(c) {
   selected = c;
   $("#edit").disabled = true;
@@ -76,12 +117,12 @@ async function openReview(c) {
     $("#edit").disabled = false;
     $("#edit").onclick = () => editClaim(c,items);
     pair(c.subsidiary, c.missing ? "Missing invoice" : c.invoice_no);
-    if (c.matches > 1) pair("Possible duplicate", claims.filter(x => x !== c && x.invoice_no === c.invoice_no &&
-      x.subsidiary === c.subsidiary && x.claimed_amount_cents === c.claimed_amount_cents).map(x=>"#"+x.claim_id).join(", "));
+    if (c.matches > 1) compareClaims(c,items);
     for (const item of items) pair(item.description,money(item.amount_cents));
     pair("Item total",items.length ? money(c.total) : "No items");
     pair("Claimed",money(c.claimed_amount_cents));
     pair("Difference",items.length ? money(c.difference) : "Unavailable");
+    if (c.difference) $("#details").lastElementChild.classList.add("difference");
     $(".save").disabled = false;
   } catch (error) {
     if (selected === c) $("#details").textContent = error.message;
@@ -109,7 +150,13 @@ dialog.oncancel = event => {
   if ($("#close").disabled) event.preventDefault();
 };
 $("#close").onclick = () => dialog.close();
-$("#search").oninput = $("#filter").onchange = () => render();
+$("#clearFilters").onclick = () => {
+  active = 0;
+  $("#search").value = $("#region").value = $("#filter").value = "";
+  render();
+  $("#search").focus();
+};
+$("#search").oninput = $("#region").onchange = $("#filter").onchange = () => render();
 api().then(data => { claims = data; render(); }).catch(error => {
   $("footer").textContent = error.message + " Reload to retry.";
 });
