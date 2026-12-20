@@ -64,6 +64,7 @@ async function startAccount() {
     if (user.role === "Admin") {
       document.querySelectorAll("nav a, #edit, #delete, #create, #import").forEach(el => el.hidden = false);
     }
+    document.querySelector("#logout").disabled = false;
     document.querySelector("#logout").onclick = async () => {
       try {
         await accountRequest("logout", {});
@@ -77,6 +78,7 @@ async function startAccount() {
   }
 
   const accountForm = login || document.querySelector("#invite");
+  accountForm.hidden = false;
   accountForm.onsubmit = async event => {
     event.preventDefault();
     const button = accountForm.querySelector("button");
@@ -106,5 +108,7 @@ window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
 startAccount().catch(error => {
-  document.querySelector('[role="alert"]').textContent = error.message;
+  const message = document.querySelector('[role="alert"]');
+  if (message.closest("form[hidden]")) document.querySelector("#members").textContent = error.message;
+  else message.textContent = error.message;
 });

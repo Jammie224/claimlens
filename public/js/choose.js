@@ -33,3 +33,4 @@ fetch("/api/demo").then(response => response.json()).then(users => {
 }).catch(() => {
   document.querySelector('[role="alert"]').textContent = "Reload to see your reviewers.";
 });
+choices.querySelectorAll("button").forEach(button => button.disabled = false);
