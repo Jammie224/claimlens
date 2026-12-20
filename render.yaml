@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: claimlens-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: DEMO_MODE
+        value: "true"

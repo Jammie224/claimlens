@@ -1,12 +1,14 @@
 const express = require("express");
 const path = require("path");
+const demo = process.env.DEMO_MODE === "true";
+if (demo) process.env.CLAIM_DB = process.env.REVIEW_DB = ":memory:";
 const db = require("./db");
 
 const app = express();
 
 const HTTP_PORT = process.env.PORT || 8080;
 app.get("/health", (req, res) => res.json({ok:true}));
-const ensureAdmin = require("./auth")(app);
+const ensureAdmin = demo ? require("./demo")(app,db) : require("./auth")(app);
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/claims", (req, res) => {

@@ -8,6 +8,12 @@ I used fictional data for all eight sample claims. All amounts are in Canadian d
 
 ![ClaimLens review queue with filters for three types of issues](docs/screenshots/dashboard.png)
 
+## Free demo
+
+[Deploy a read-only copy on Render](https://render.com/deploy?repo=https://github.com/Jammie224/claimlens)
+
+I added a guest view so someone can try the filters, open claims and check the charts without an account. The Render blueprint selects the free web service and uses only the eight sample claims. The demo rebuilds its in-memory database on startup. To try it locally, run `$env:DEMO_MODE="true"; npm start` in PowerShell. After stopping the demo, run `Remove-Item Env:DEMO_MODE` before starting the full app.
+
 ## Signing in
 
 The first time you open ClaimLens, create an admin account. Pick a username with 3 to 32 letters, numbers, dots, underscores or hyphens. Use a password with at least 12 characters and no more than 72 bytes.

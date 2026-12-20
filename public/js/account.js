@@ -50,6 +50,14 @@ async function startAccount() {
   } else {
     if (!user) return location.replace("/login.html");
     document.querySelector("#identity").textContent = user.username + " · " + user.role;
+    if (user.role === "Demo") {
+      document.querySelector("#identity").textContent = "Read-only demo · CAD";
+      document.querySelector("#logout").hidden = true;
+      document.querySelector("main p").textContent = "Explore eight sample claims. Select a check or open a claim to compare its costs.";
+      document.querySelector("dialog form").hidden = true;
+      document.querySelector('[data-page="history"]').hidden = true;
+      return;
+    }
     if (user.role === "Admin") {
       document.querySelectorAll("nav a, #edit, #delete, #create, #import").forEach(el => el.hidden = false);
     }
