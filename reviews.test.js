@@ -5,7 +5,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const app = require("./server");
 const fs = require("node:fs");
-require("./db").exec(fs.readFileSync("sql/seed.sql","utf8"));
+app.locals.db.exec(fs.readFileSync("sql/seed.sql","utf8"));
 
 test("review lifecycle on prepared sample database", async t => {
   const server = app.listen(0,"127.0.0.1");

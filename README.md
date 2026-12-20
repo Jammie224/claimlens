@@ -8,13 +8,20 @@ I used fictional data for all eight sample claims. All amounts are in Canadian d
 
 ![ClaimLens review queue with filters for three types of issues](docs/screenshots/dashboard.png)
 
-## Free demo
+## Try it online
 
-[Deploy a read-only copy on Render](https://render.com/deploy?repo=https://github.com/Jammie224/claimlens)
+[Open ClaimLens](https://claimlens-ls7x.onrender.com)
 
-I added a guest view so someone can try the filters, open claims and check the charts without an account. The Render blueprint selects the free web service and uses only the eight sample claims. The demo rebuilds its in-memory database on startup. To try it locally, run `$env:DEMO_MODE="true"; npm start` in PowerShell. After stopping the demo, run `Remove-Item Env:DEMO_MODE` before starting the full app.
+![A sample warranty claim with a $30 difference](docs/screenshots/welcome.png)
 
-## Signing in
+I wanted someone to be able to try both sides of a review. Start as Alex (Admin), add a claim, then use **Switch / sign out** and choose Sam (Reviewer). Find your claim and leave a note. You can also add a sample reviewer under Team and try that account.
+
+The public demo uses sample accounts without passwords. Each browser session gets its own temporary SQLite database. Tabs in the same browser share the selected role. Use fictional data only. **Reset demo** on the account screen restores the original eight claims. Changes also disappear after 30 minutes of inactivity or when the free server restarts.
+
+To try this locally in PowerShell, run `$env:DEMO_MODE="true"; npm start`. After stopping it, run `Remove-Item Env:DEMO_MODE` before starting the full app.
+
+## Signing in locally
+
 
 The first time you open ClaimLens, create an admin account. Pick a username with 3 to 32 letters, numbers, dots, underscores or hyphens. Use a password with at least 12 characters and no more than 72 bytes.
 

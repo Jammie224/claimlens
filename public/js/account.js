@@ -27,7 +27,7 @@ async function showMembers() {
 }
 
 async function startAccount() {
-  const {user, setup, needsKey} = await accountRequest("session");
+  const {user, setup, needsKey, demo} = await accountRequest("session");
   const login = document.querySelector("#login");
   if (login) {
     if (user) return location.replace("/");
@@ -50,13 +50,16 @@ async function startAccount() {
   } else {
     if (!user) return location.replace("/login.html");
     document.querySelector("#identity").textContent = user.username + " · " + user.role;
-    if (user.role === "Demo") {
-      document.querySelector("#identity").textContent = "Read-only demo · CAD";
-      document.querySelector("#logout").hidden = true;
-      document.querySelector("main p").textContent = "Explore eight sample claims. Select a check or open a claim to compare its costs.";
-      document.querySelector("dialog form").hidden = true;
-      document.querySelector('[data-page="history"]').hidden = true;
-      return;
+    if (demo) {
+      document.querySelector("#logout").textContent = "Switch / sign out";
+      document.querySelector("#identity").textContent += " · Demo";
+      if (document.querySelector("#invite")) {
+        document.querySelector("#invite [name=password]").closest("label").remove();
+        document.querySelector("#invite .hint").textContent = "Use a fictional name. Switch accounts to try this reviewer.";
+      }
+      if (document.querySelector("#queue")) {
+        document.querySelector("#queue p").textContent = "Try opening claim #4 and checking the $30 difference. Use fictional data only.";
+      }
     }
     if (user.role === "Admin") {
       document.querySelectorAll("nav a, #edit, #delete, #create, #import").forEach(el => el.hidden = false);

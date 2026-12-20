@@ -1,7 +1,8 @@
 const express = require("express");
-const {transaction, record} = require("./history");
+
 
 module.exports = function reviewRouter(db) {
+  const {transaction, record} = require("./history")(db);
   const router = express.Router();
   const queue = db.prepare(`
     WITH totals AS (
