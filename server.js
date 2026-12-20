@@ -117,6 +117,16 @@ app.get("/api/claims/amount-mismatches", (req, res) => {
   }
 });
 
-app.listen(HTTP_PORT, () => {
-  console.log(`Server running at http://localhost:${HTTP_PORT}`);
+app.use("/api/reviews", require("./reviews")(db,
+  process.env.REVIEW_DB || path.join(__dirname, "database", "reviews.db")));
+app.use("/api", (req, res) => res.status(404).json({message: "Route not found."}));
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({message: status >= 500 ? "Database error." : "Invalid request."});
 });
+
+if (require.main === module) {
+  app.listen(HTTP_PORT, "127.0.0.1", () => console.log("http://127.0.0.1:" + HTTP_PORT));
+}
+module.exports = app;

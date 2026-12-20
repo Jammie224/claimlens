@@ -1,113 +1,28 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ClaimLens | Claim Review Dashboard</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <script src="/js/dashboard.js" defer></script>
-  </head>
-  <body>
-    <header>
-      <h1>ClaimLens</h1>
-      <p>Warranty Claim Review Dashboard</p>
-    </header>
-
-    <main>
-      <section aria-labelledby="overview-heading">
-        <h2 id="overview-heading">Review overview</h2>
-        <p class="section-description">
-          Review warranty claims and identify records that need attention.
-        </p>
-
-        <div class="summary-grid">
-          <article class="summary-card">
-            <h3>Total claims</h3>
-            <p class="summary-number" id="total-claims">—</p>
-            <p class="card-description">All submitted claims</p>
-          </article>
-
-          <article class="summary-card">
-            <h3>Missing invoices</h3>
-            <p class="summary-number" id="missing-invoice-count">—</p>
-            <p class="card-description">Claims without an invoice number</p>
-          </article>
-
-          <article class="summary-card">
-            <h3>Duplicate groups</h3>
-            <p class="summary-number" id="duplicate-groups-count">—</p>
-            <p class="card-description">Matching claims to review</p>
-          </article>
-
-          <article class="summary-card">
-            <h3>Amount mismatches</h3>
-            <p class="summary-number" id="mismatch-count">—</p>
-            <p class="card-description">Claim and item totals differ</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="claims-panel" aria-labelledby="claims-heading">
-        <h2 id="claims-heading">Claims</h2>
-
-        <div class="filter-bar" role="group" aria-label="Claim filters">
-          <button
-            type="button"
-            class="filter-button active"
-            data-url="/api/claims"
-            aria-pressed="true"
-          >
-            All claims
-          </button>
-
-          <button
-            type="button"
-            class="filter-button"
-            data-url="/api/claims/missing-invoice"
-            aria-pressed="false"
-          >
-            Missing invoices
-          </button>
-
-          <button
-            type="button"
-            class="filter-button"
-            data-url="/api/claims/duplicates"
-            aria-pressed="false"
-          >
-            Duplicate groups
-          </button>
-
-          <button
-            type="button"
-            class="filter-button"
-            data-url="/api/claims/amount-mismatches"
-            aria-pressed="false"
-          >
-            Amount mismatches
-          </button>
-        </div>
-
-        <p id="claims-status" class="section-description" role="status">
-          Loading claims...
-        </p>
-
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr id="claims-table-head">
-                <th scope="col">Claim ID</th>
-                <th scope="col">Subsidiary</th>
-                <th scope="col">Invoice number</th>
-                <th scope="col">Claimed amount (CAD)</th>
-                <th scope="col">Submitted date</th>
-              </tr>
-            </thead>
-
-            <tbody id="claims-table-body"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimLens | Warranty review</title>
+<link rel="stylesheet" href="/css/style.css">
+<script defer src="/js/dashboard.js"></script>
+<header><nav><strong><i></i>ClaimLens</strong><span>Warranty operations</span><small>CAD &nbsp; / &nbsp; Local workspace</small></nav></header>
+<main>
+<div class="line"><h1>Claims review</h1><b id="progress"></b></div>
+<p>Select a check to filter the queue. Open a claim to compare costs and record your findings.</p>
+<section id="cards" aria-label="Filter by check"></section>
+<article>
+<div class="tools"><h2>Review queue</h2>
+<input id="search" type="search" placeholder="Search ID, invoice or subsidiary" aria-label="Search claims">
+<select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option></select></div>
+<div class="scroll"><table><thead><tr><th>Claim</th><th>Submitted</th><th>Subsidiary</th><th>Invoice</th><th>Claimed</th><th>Checks</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+<footer role="status">Loading claims…</footer></article>
+</main>
+<dialog aria-labelledby="title">
+<div class="line"><h2 id="title"></h2><button id="close" aria-label="Close">×</button></div>
+<div id="details"></div>
+<form>
+<label>Review status<select name="status"><option>Open</option><option>Investigating</option><option>Resolved</option></select></label>
+<label>Review note<textarea name="note" maxlength="500" rows="4" placeholder="What did you find?"></textarea></label>
+<div role="alert"></div><button class="save">Save review</button>
+</form></dialog>
 </html>

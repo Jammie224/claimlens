@@ -1,165 +1,77 @@
 # ClaimLens
 
-A small web application for reviewing warranty claims, built with JavaScript, SQL, and Python.
+ClaimLens is a web app I built to review warranty claims. It helps me find missing invoice numbers, spot possible duplicates and compare the amount requested with the cost of the individual items.
 
-## Screenshots
+I'm a Computer Programming student at Seneca Polytechnic. Before studying programming, I worked in banking and after-sales operations. Part of my work involved checking information across different documents and systems. I wanted to see how much of that checking I could do with SQL and what information I would still need to see before making a decision.
 
-### Claim Dashboard
+I used fictional data for all eight sample claims. All amounts are in Canadian dollars.
 
-View all claims and summary counts for records that need review.
+![ClaimLens review queue with filters for three types of issues](docs/screenshots/dashboard.png)
 
-![ClaimLens dashboard showing eight claims](docs/screenshots/dashboard.png)
+## Try reviewing claim #4
 
-### Amount Review
+Once the app is running, select **Amount mismatch** and open **#4**. The claim is for $180, but the items add up to $150. You can also see that claim #8 has the same subsidiary, invoice number and claimed amount.
 
-Compare claimed amounts with item totals and see the difference.
+![Claim 4 showing a $30 difference and a possible match with claim 8](docs/screenshots/amount-mismatches.png)
 
-![Amount mismatches for claims 4 and 8](docs/screenshots/amount-mismatches.png)
+I'd start by setting the status to **Investigating** and adding a note like “Check the $30 difference and compare the invoice with claim #8.” Save the review, refresh the page and filter by **Investigating** to find it again.
 
-## About This Project
+When you mark a review **Resolved**, the original warning stays visible. I wanted someone looking at the claim later to see why it was flagged in the first place.
 
-I am a Computer Programming student at Seneca Polytechnic with a business background and experience in banking and after-sales operations.
+## What I learned
 
-In my previous work, I worked with claim records and checked information across documents and systems. Missing invoice numbers, repeated records, and differences in amounts could require additional follow-up.
+I used ideas from three of my WEB322 assignments, including Express modules, routes with an ID parameter and forms that save data. In ClaimLens, I used JavaScript and the Fetch API to update the page when someone opens a claim or saves a review.
 
-I built ClaimLens to practise applying my programming skills to this type of business problem.
+One question I had while designing the dashboard was what the duplicate count should mean. My SQL query found two matching groups, but there were four claims to check. I used a SQL window function so I could keep each claim in the queue and show how many records shared its details. The dashboard counts the four claims, and the API still lets me look up the two groups.
 
-## What It Does
+I also kept the imported claims and the review notes in separate SQLite files. The Express app opens `database/claimlens.db` in read-only mode and saves the latest status and note in `database/reviews.db`. That lets me practise writing updates without changing the original claim amounts.
 
-ClaimLens displays claim records and highlights three situations for review:
+## Run it locally
 
-- Missing invoice numbers.
-- Possible duplicate claims.
-- Differences between the claimed amount and the total of its items.
-
-The dashboard helps users find records that need attention. The results still require human review.
-
-All sample data in this project is fictional.
-
-## Tools Used
-
-| Part            | Technology            |
-| --------------- | --------------------- |
-| Web page        | HTML, CSS, JavaScript |
-| Server and APIs | Node.js, Express      |
-| Database        | SQLite                |
-| CSV processing  | Python                |
-
-Python reads and checks the CSV files before importing records into SQLite. The Express server reads the database, and JavaScript displays the results on the web page.
-
-## What I Practised
-
-- Creating related SQL tables with primary and foreign keys.
-- Using SQL joins, grouping, and aggregate functions.
-- Building Express routes that return JSON.
-- Using `fetch()` to display API data.
-- Using Python loops, dictionaries, lists, and error handling.
-- Checking CSV input before writing to a database.
-- Using parameterized SQL queries.
-- Committing and pushing changes with Git.
-
-I store amounts as integer cents so that the claim totals can be compared using whole numbers.
-
-## Run the Project
-
-### Requirements
-
-- Node.js: developed with version 24.12.0.
-- npm and Git.
-- Python 3 with `sqlite3` support, available through the `python` command.
-
-The instructions below are for Windows PowerShell.
-
-### 1. Download and Install
+I used Node.js 24.12.0, npm, Git and Python 3 with SQLite support. These commands are for PowerShell. The import scripts use the `python` command.
 
 ```powershell
 git clone https://github.com/Jammie224/claimlens.git
 cd claimlens
 npm ci
-```
-
-### 2. Prepare the Database
-
-```powershell
 npm run db:setup
 npm run db:seed
-```
-
-### 3. Import the CSV Data
-
-Import the claims first, then their items:
-
-```powershell
 npm run import:claims
 npm run import:items
-```
-
-### 4. Start the Server
-
-```powershell
 npm start
 ```
 
-Open http://localhost:8080 in your browser.
+Open [ClaimLens](http://127.0.0.1:8080). Press Ctrl+C to stop the server.
 
-Run these commands from the project root. Press Ctrl+C to stop the server.
+The sample data should give you eight claims, two missing invoices, four possible duplicate claims and two amount mismatches. A claim can appear under more than one filter. Claims without items are skipped in the amount comparison.
 
-The database is created at `database/claimlens.db`. It is excluded from Git and can be rebuilt using the steps above.
+## Test the API
 
-## Sample Results
+Run `npm test` after loading the sample data. The integration test checks the sample results, invalid IDs, missing claims, form validation and saved updates. It uses an in-memory database for reviews so it leaves your notes alone.
 
-After completing all setup steps on a fresh database:
+| Method | Route | What it does |
+| --- | --- | --- |
+| GET | `/api/reviews` | Lists claims with their checks and review status |
+| GET | `/api/reviews/:id/items` | Shows the individual costs for one claim |
+| PUT | `/api/reviews/:id` | Saves a status and note |
+| GET | `/api/claims` | Lists the original claims |
+| GET | `/api/claims/missing-invoice` | Finds missing or blank invoice numbers |
+| GET | `/api/claims/duplicates` | Groups claims by subsidiary, invoice number and amount |
+| GET | `/api/claims/amount-mismatches` | Compares claimed amounts with item totals |
 
-| Dashboard card    | Expected result |
-| ----------------- | --------------: |
-| Total claims      |               8 |
-| Missing invoices  |               2 |
-| Duplicate groups  |               2 |
-| Amount mismatches |               2 |
+For example, send this JSON body to `PUT /api/reviews/4` with `Content-Type: application/json`.
 
-For example, claims 4 and 8 each request CAD $180.00, but their items total CAD $150.00. The dashboard shows a CAD $30.00 difference for each claim.
+```json
+{
+  "status": "Investigating",
+  "note": "Check the $30 difference and compare the invoice with claim #8."
+}
+```
 
-Running the CSV imports again should add no new records. The scripts skip the 4 existing claim IDs and 8 existing item IDs.
+The status can be `Open`, `Investigating` or `Resolved`. Notes can be up to 500 characters long.
 
-## How the Checks Work
+## What I'd work on next
 
-**Missing invoices:** Find invoice numbers that are null, empty, or contain only spaces.
+Right now the app runs locally for one person. It only keeps the most recent review. I'd like to add sign-in and a review history so a second reviewer could see who changed a status and why.
 
-**Possible duplicates:** Find groups with the same subsidiary, invoice number, and claimed amount. Missing invoice numbers are excluded. A matching group is a reason to review the records.
-
-**Amount differences:** Compare each claimed amount with the sum of its item amounts. The difference is the claimed amount minus the item total.
-
-## API Routes
-
-All routes use GET and return JSON.
-
-| Route                           | Purpose                        |
-| ------------------------------- | ------------------------------ |
-| `/api/claims`                   | Show all claims                |
-| `/api/claims/missing-invoice`   | Find missing invoice numbers   |
-| `/api/claims/duplicates`        | Find possible duplicate groups |
-| `/api/claims/amount-mismatches` | Find differences in amounts    |
-
-## Python Files
-
-| File                            | Purpose                        |
-| ------------------------------- | ------------------------------ |
-| `scripts/import_claims.py`      | Check and import claim records |
-| `scripts/import_claim_items.py` | Check and import claim items   |
-| `data/claims.csv`               | Sample claim records           |
-| `data/claim_items.csv`          | Sample claim items             |
-
-The claim script skips records with invalid amounts or required details. It keeps claims with missing invoice numbers so that they can appear in the review results.
-
-The item script stops before importing if any item fails its input checks. Foreign keys require new items to belong to an existing claim.
-
-Both scripts skip existing IDs instead of updating them. Database errors roll back changes from that import transaction.
-
-## Current Limitations
-
-This is a local learning project.
-
-- All amounts are treated as CAD.
-- Claims without items are not included in the amount comparison.
-- CSV imports are run through the terminal.
-- The web page supports viewing and reviewing records; it does not edit them.
+Reviews are linked by claim ID. If you switch to another dataset that reuses IDs, set `REVIEW_DB` to a new SQLite file before starting the server so old notes don't appear on unrelated claims.

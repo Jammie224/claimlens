@@ -1,178 +1,111 @@
-const loadCount = (url, elementId) => {
-  const element = document.getElementById(elementId);
-
-  element.textContent = "Loading...";
-
-  return fetch(url)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`);
-      }
-
-      return response.json();
-    })
-    .then((data) => {
-      element.textContent = data.length;
-    })
-    .catch((error) => {
-      console.error(`Unable to load ${url}:`, error);
-      element.textContent = "Unavailable";
-    });
-};
-
-loadCount("/api/claims", "total-claims");
-
-loadCount("/api/claims/missing-invoice", "missing-invoice-count");
-
-loadCount("/api/claims/duplicates", "duplicate-groups-count");
-
-loadCount("/api/claims/amount-mismatches", "mismatch-count");
-
-const cadFormatter = new Intl.NumberFormat("en-CA", {
-  style: "currency",
-  currency: "CAD",
-});
-
-const claimColumns = [
-  { label: "Claim ID", key: "claim_id" },
-  { label: "Subsidiary", key: "subsidiary" },
-  { label: "Invoice number", key: "invoice_no" },
-  { label: "Claimed amount (CAD)", key: "claimed_amount_cents", money: true },
-  { label: "Submitted date", key: "submitted_date" },
+const $ = selector => document.querySelector(selector);
+const money = cents => new Intl.NumberFormat("en-CA", {style:"currency", currency:"CAD"}).format(cents/100);
+const checks = [
+  ["All claims", () => true],
+  ["Missing invoice", c => c.missing],
+  ["Possible duplicate", c => c.matches > 1],
+  ["Amount mismatch", c => c.difference]
 ];
-
-const tableViews = {
-  "/api/claims": {
-    label: "All claims",
-    unit: "claim(s)",
-    columns: claimColumns,
-  },
-
-  "/api/claims/missing-invoice": {
-    label: "Missing invoices",
-    unit: "claim(s)",
-    columns: claimColumns,
-  },
-
-  "/api/claims/duplicates": {
-    label: "Duplicate groups",
-    unit: "group(s)",
-    columns: [
-      { label: "Subsidiary", key: "subsidiary" },
-      { label: "Invoice number", key: "invoice_no" },
-      {
-        label: "Claimed amount (CAD)",
-        key: "claimed_amount_cents",
-        money: true,
-      },
-      { label: "Claim count", key: "claim_count" },
-    ],
-  },
-
-  "/api/claims/amount-mismatches": {
-    label: "Amount mismatches",
-    unit: "claim(s)",
-    columns: [
-      { label: "Claim ID", key: "claim_id" },
-      { label: "Subsidiary", key: "subsidiary" },
-      { label: "Invoice number", key: "invoice_no" },
-      {
-        label: "Claimed amount (CAD)",
-        key: "claimed_amount_cents",
-        money: true,
-      },
-      { label: "Item total (CAD)", key: "items_total_cents", money: true },
-      { label: "Difference (CAD)", key: "difference_cents", money: true },
-    ],
-  },
-};
-
-const filterButtons = document.querySelectorAll(".filter-button");
-
-const loadClaims = (url = "/api/claims") => {
-  const view = tableViews[url];
-
-  const tableHead = document.getElementById("claims-table-head");
-  const tableBody = document.getElementById("claims-table-body");
-  const status = document.getElementById("claims-status");
-
-  status.textContent = `Loading ${view.label.toLowerCase()}...`;
-  tableHead.replaceChildren();
-  tableBody.replaceChildren();
-
-  view.columns.forEach((column) => {
-    const heading = document.createElement("th");
-
-    heading.scope = "col";
-    heading.textContent = column.label;
-
-    if (column.money) {
-      heading.classList.add("amount-cell");
-    }
-
-    tableHead.appendChild(heading);
+let claims = [], active = 0, selected;
+const dialog = $("dialog"), form = $("form");
+function add(parent, tag, text, style = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = style;
+  parent.append(node);
+  return node;
+}
+async function api(path = "", options) {
+  const response = await fetch("/api/reviews" + path, options);
+  const data = await response.json();
+  if (!response.ok) throw Error(data.message);
+  return data;
+}
+function render(message = "") {
+  $("#progress").textContent = claims.filter(c => c.status === "Resolved").length + " of " + claims.length + " resolved";
+  $("#cards").replaceChildren();
+  checks.forEach(([name, test], i) => {
+    const button = add($("#cards"), "button", name, "flag" + i);
+    button.setAttribute("aria-pressed", active === i);
+    add(button, "strong", claims.filter(test).length);
+    button.onclick = () => {
+      active = i;
+      render();
+      $("#cards").children[i].focus();
+    };
   });
-
-  filterButtons.forEach((button) => {
-    button.disabled = true;
-
-    const isActive = button.dataset.url === url;
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-pressed", String(isActive));
-  });
-
-  return fetch(url)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`);
-      }
-
-      return response.json();
-    })
-    .then((records) => {
-      records.forEach((record) => {
-        const row = document.createElement("tr");
-
-        view.columns.forEach((column) => {
-          const cell = document.createElement("td");
-          const value = record[column.key];
-
-          if (column.money) {
-            cell.textContent = cadFormatter.format(value / 100);
-            cell.classList.add("amount-cell");
-          } else if (column.key === "invoice_no") {
-            cell.textContent = value?.trim() || "Missing";
-          } else {
-            cell.textContent = value;
-          }
-
-          row.appendChild(cell);
-        });
-
-        tableBody.appendChild(row);
-      });
-
-      status.textContent =
-        records.length === 0
-          ? `${view.label}: no results found.`
-          : `${view.label}: ${records.length} ${view.unit}.`;
-    })
-    .catch((error) => {
-      console.error("Unable to load claims:", error);
-      status.textContent =
-        "Unable to load results. Select a filter to try again.";
-    })
-    .finally(() => {
-      filterButtons.forEach((button) => {
-        button.disabled = false;
-      });
+  const term = $("#search").value.trim().toLowerCase();
+  const status = $("#filter").value;
+  const rows = claims.filter(c => checks[active][1](c) && (!status || c.status === status)
+    && [ "#" + c.claim_id, c.invoice_no || "", c.subsidiary ].some(v => v.toLowerCase().includes(term)));
+  $("tbody").replaceChildren();
+  for (const c of rows) {
+    const row = add($("tbody"), "tr", "");
+    add(add(row,"td",""), "button", "#" + c.claim_id);
+    row.onclick = () => openReview(c);
+    for (const value of [c.submitted_date,c.subsidiary,c.invoice_no || "—",money(c.claimed_amount_cents)])
+      add(row,"td",value);
+    const cell = add(row,"td","");
+    checks.forEach(([name,test],i) => {
+      if (i && test(c)) add(cell,"span",name,"flag"+i);
     });
+    if (!cell.childElementCount) cell.textContent = "Clear";
+    add(add(row,"td",""), "b", c.status, c.status);
+  }
+  $("footer").textContent = message + (rows.length ? rows.length + " claims shown" : "No matches. Try another search or filter.");
+}
+function pair(name, value) {
+  const line = add($("#details"),"div",name,"line");
+  add(line,"b",value);
+}
+async function openReview(c) {
+  selected = c;
+  $("#title").textContent = "Claim #" + c.claim_id;
+  $("#details").textContent = "Loading…";
+  form.elements.status.value = c.status;
+  form.elements.note.value = c.note;
+  $('[role="alert"]').textContent = "";
+  $(".save").disabled = true;
+  dialog.showModal();
+  try {
+    const items = await api("/"+c.claim_id+"/items");
+    if (selected !== c) return;
+    $("#details").replaceChildren();
+    pair(c.subsidiary, c.missing ? "Missing invoice" : c.invoice_no);
+    if (c.matches > 1) pair("Possible duplicate", claims.filter(x => x !== c && x.invoice_no === c.invoice_no &&
+      x.subsidiary === c.subsidiary && x.claimed_amount_cents === c.claimed_amount_cents).map(x=>"#"+x.claim_id).join(", "));
+    for (const item of items) pair(item.description,money(item.amount_cents));
+    pair("Item total",items.length ? money(c.total) : "No items");
+    pair("Claimed",money(c.claimed_amount_cents));
+    pair("Difference",items.length ? money(c.difference) : "Unavailable");
+    $(".save").disabled = false;
+  } catch (error) {
+    if (selected === c) $("#details").textContent = error.message;
+  }
+}
+form.onsubmit = async event => {
+  event.preventDefault();
+  const c = selected;
+  $("#close").disabled = true;
+  $(".save").disabled = true;
+  try {
+    const saved = await api("/"+c.claim_id, {method:"PUT", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+    Object.assign(c,saved);
+    dialog.close();
+    render("Saved #"+c.claim_id+" · ");
+  } catch(error) {
+    $('[role="alert"]').textContent = error.message;
+  } finally {
+    $("#close").disabled = false;
+    $(".save").disabled = false;
+  }
 };
-
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    loadClaims(button.dataset.url);
-  });
+dialog.oncancel = event => {
+  if ($("#close").disabled) event.preventDefault();
+};
+$("#close").onclick = () => dialog.close();
+$("#search").oninput = $("#filter").onchange = () => render();
+api().then(data => { claims = data; render(); }).catch(error => {
+  $("footer").textContent = error.message + " Reload to retry.";
 });
-
-loadClaims();
